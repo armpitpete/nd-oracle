@@ -77,11 +77,15 @@ class OrganisationsPeerCommunityUKV1Tests(unittest.TestCase):
             self.assertEqual(object_id, item["id"])
             self.assertEqual("reviewed", item["status"])
             self.assertEqual("editor_reviewed", item["provenance"]["review_state"])
-            self.assertEqual("2026-09-04", item["provenance"]["last_reviewed"])
+            expected_review = "2026-12-30" if object_id == "dyspraxic-adults-forum" else "2026-09-04"
+            self.assertEqual(expected_review, item["provenance"]["last_reviewed"], object_id)
             self.assertEqual([], item["claims"])
             self.assertTrue(item["limitations"])
             self.assertTrue(item["locators"])
             self.assertTrue(all(x["type"] == "url" and x["value"].startswith("https://") for x in item["locators"]))
+            if object_id == "dyspraxic-adults-forum":
+                self.assertEqual("2026-09-04", item["provenance"]["created"])
+                self.assertEqual([{"type": "url", "value": "https://www.dyspraxicadults.org.uk/"}], item["locators"])
 
     def test_new_questions_are_governed_and_public(self) -> None:
         self.assertEqual(13, len(NEW_QUESTION_IDS))

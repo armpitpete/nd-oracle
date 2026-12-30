@@ -121,7 +121,8 @@ class UKBreadthV1Tests(unittest.TestCase):
             self.assertEqual(object_id, item["id"])
             self.assertIn(item["status"], valid_statuses, object_id)
             self.assertEqual("editor_reviewed", item["provenance"]["review_state"], object_id)
-            self.assertEqual("2026-09-03", item["provenance"]["last_reviewed"], object_id)
+            expected_review = "2026-12-30" if object_id == "urgent-mental-health-help-uk" else "2026-09-03"
+            self.assertEqual(expected_review, item["provenance"]["last_reviewed"], object_id)
             self.assertTrue(item["why_it_matters"], object_id)
             self.assertTrue(item["related_objects"], object_id)
             self.assertTrue(item["evidence_needed"], object_id)
@@ -135,7 +136,8 @@ class UKBreadthV1Tests(unittest.TestCase):
             self.assertEqual("reviewed", item["status"], object_id)
             self.assertEqual([], item["claims"], object_id)
             self.assertEqual("editor_reviewed", item["provenance"]["review_state"], object_id)
-            self.assertEqual("2026-09-03", item["provenance"]["last_reviewed"], object_id)
+            expected_review = "2026-12-30" if object_id == "uk-urgent-mental-health-help" else "2026-09-03"
+            self.assertEqual(expected_review, item["provenance"]["last_reviewed"], object_id)
             self.assertTrue(item["locators"], object_id)
             self.assertTrue(
                 all(locator["type"] == "url" and locator["value"].startswith("https://") for locator in item["locators"]),
@@ -155,6 +157,12 @@ class UKBreadthV1Tests(unittest.TestCase):
         self.assertIn("does not perform suicide-risk assessment or crisis counselling", urgent["current_understanding"])
         urgent_resource = load_resource("uk-urgent-mental-health-help")
         self.assertTrue(any("emergency-service" in item for item in urgent_resource["limitations"]))
+        self.assertEqual("2026-09-03", urgent["provenance"]["created"])
+        self.assertEqual("2026-09-03", urgent_resource["provenance"]["created"])
+        self.assertIn("call 999 or go to A&E", urgent["current_understanding"])
+        for contact in ("call 999 or go to A&E", "England: NHS 111", "Scotland: NHS 24 on 111", "Wales: NHS 111, option 2", "Northern Ireland: Lifeline on 0808 808 8000"):
+            self.assertIn(contact, urgent_resource["description"])
+        self.assertEqual(4, len(urgent_resource["locators"]))
 
         arfid = load_question("arfid-information-without-self-diagnosis")
         self.assertIn("not a diagnosis", arfid["current_understanding"].lower())
